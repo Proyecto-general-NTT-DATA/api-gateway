@@ -1,3 +1,71 @@
+server:
+  port: 8080
+
 spring:
   application:
     name: api-gateway
+#  config:
+  #    import: optional:configserver:${CONFIG_SERVER_URL:http://localhost:8888}
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+      routes:
+        - id: auth-service
+          uri: http://localhost:8085
+          predicates:
+            - Path=/api/auth/**
+          filters:
+            - StripPrefix=2
+        - id: msvc-customer
+          uri: lb://msvc-customer
+          predicates:
+            - Path=/api/customers
+        - id: msvc-account
+          uri: lb://msvc-account
+          predicates:
+            - Path=/api/accounts/**
+        - id: msvc-transfer
+          uri: lb://msvc-transfer
+          predicates:
+            - Path=/api/transfers/**
+        - id: msvc-debit-card
+          uri: lb://msvc-debit-card
+          predicates:
+            - Path=/api/debit-cards/**
+        - id: msvc-credit
+          uri: lb://msvc-credit
+          predicates:
+            - Path=/api/credits/**
+        - id: msvc-credit-card
+          uri: lb://msvc-credit-card
+          predicates:
+            - Path=/api/credit-cards/**
+        - id: msvc-yanki-wallet
+          uri: lb://msvc-yanki-wallet
+          predicates:
+            - Path=/api/yanki-wallets/**
+      default-filters: TokenRelay
+
+eureka:
+  instance:
+    instance-id: ${spring.application.name}:${random.uuid}
+  client:
+    register-with-eureka: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+
+logging:
+  level:
+    org.springframework.cloud.gateway: TRACE
+    org.springframework.security: DEBUG
+    com.nttdata.api_gateway: DEBUG
+    reactor.netty: DEBUG
+
+jwt:
+  secret: TuClaveSecretaMuyLargaYDificilDeAdivinarConAlMenosLosCaracteresNecesariosParaSeguridad123456789012345
